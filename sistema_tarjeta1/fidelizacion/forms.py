@@ -1,149 +1,162 @@
 """
-Formularios del sistema VikingCard.
+Formularios del Sistema de Tarjetas.
 
-Se usan `django.forms` (módulo interno de Django, pero externo a la lógica
-propia de la vista) para centralizar la validación de datos de entrada de
-los formularios administrativos del caso: inicio de sesión, registro de
-clientes y recarga de saldo. Esto responde al indicador 1.1.2
-("Determina las operaciones de entrada/salida y validaciones de datos
-requeridas para procesar la lógica de los formularios administrativos").
+Se usan django.forms para centralizar la validación de los datos de entrada
+de los formularios administrativos (usuarios, clientes, bancos, tarjetas,
+instrumentos y movimientos): que el RUT no se repita, que las contraseñas
+coincidan, que el monto sea positivo, etc. Esto responde al indicador 1.1.2.
+El guardado en la base de datos se hace en views.py con el ORM.
 """
 from django import forms
+from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.models import User
 
-from . import data
-
-
-class LoginForm(forms.Form):
-    email = forms.EmailField(
-        label="Correo electrónico",
-        widget=forms.EmailInput(attrs={"placeholder": "tu@correo.com", "autofocus": True}),
-    )
-    password = forms.CharField(
-        label="Contraseña",
-        widget=forms.PasswordInput(attrs={"placeholder": "••••••••"}),
-    )
-    recordar = forms.BooleanField(
-        label="Mantener mi sesión iniciada en este dispositivo",
-        required=False,
-    )
+from .models import Banco, Cliente, InstrumentoFinanciero, Movimiento, Tarjeta
 
 
-class RegistroForm(forms.Form):
-    nombre = forms.CharField(
-        label="Nombre",
-        max_length=60,
-        widget=forms.TextInput(attrs={"placeholder": "Kristian"}),
-    )
-    apellido = forms.CharField(
-        label="Apellido",
-        max_length=60,
-        widget=forms.TextInput(attrs={"placeholder": "Soto"}),
-    )
-    email = forms.EmailField(
-        label="Correo electrónico",
-        widget=forms.EmailInput(attrs={"placeholder": "tu@correo.com"}),
-    )
-    telefono = forms.CharField(
-        label="Teléfono",
-        max_length=20,
-        widget=forms.TextInput(attrs={"placeholder": "+56 9 1234 5678"}),
-    )
-    password = forms.CharField(
-        label="Contraseña",
-        min_length=8,
-        widget=forms.PasswordInput(attrs={"placeholder": "••••••••"}),
-        help_text="Mínimo 8 caracteres.",
-    )
-    password_confirm = forms.CharField(
-        label="Confirmar contraseña",
-        widget=forms.PasswordInput(attrs={"placeholder": "••••••••"}),
-    )
-    terminos = forms.BooleanField(
-        label="Acepto los términos de uso de VikingCard y el tratamiento de mis datos personales.",
-        required=True,
-        error_messages={"required": "Debes aceptar los términos para crear tu VikingCard."},
+# ---------------------------------------------------------------------------
+# Usuarios del sistema (modelo User de Django)
+# ---------------------------------------------------------------------------
+class UsuarioCrearForm(UserCreationForm):
+    """UserCreationForm ya trae los campos de contraseña (password1 y password2)
+    y valida que coincidan."""
+
+    class Meta(UserCreationForm.Meta):
+        model = User
+        fields = ["username", "first_name", "last_name", "email", "is_active"]
+        labels = {
+            "username": "Nombre de usuario",
+            "first_name": "Nombre",
+            "last_name": "Apellido",
+            "email": "Correo",
+            "is_active": "Activo",
+        }
+
+
+class UsuarioEditarForm(forms.ModelForm):
+    """Al editar no se cambia la contraseña, solo los datos del usuario."""
+
+    class Meta:
+        model = User
+        fields = ["username", "first_name", "last_name", "email", "is_active"]
+        labels = UsuarioCrearForm.Meta.labels
+
+
+# ---------------------------------------------------------------------------
+# Entidades del caso
+# ---------------------------------------------------------------------------
+class ClienteForm(forms.ModelForm):
+    class Meta:
+        model = Cliente
+        fields = ["rut", "nombre", "email", "activo"]
+        labels = {"rut": "RUT", "nombre": "Nombre completo", "email": "Correo", "activo": "Activo"}
+        widgets = {"rut": forms.TextInput(attrs={"placeholder": "12345678-9"})}
+
+
+class BancoForm(forms.ModelForm):
+    class Meta:
+        model = Banco
+        fields = ["nombre", "codigo"]
+        labels = {"nombre": "Nombre", "codigo": "Código"}
+        widgets = {"codigo": forms.TextInput(attrs={"placeholder": "Ej: MACH"})}
+
+
+class TarjetaForm(forms.ModelForm):
+    # El cliente se escribe por RUT en vez de elegirlo en una lista,
+    # porque una lista con miles de clientes sería imposible de usar.
+    cliente = forms.ModelChoiceField(
+        queryset=Cliente.objects.all(),
+        to_field_name="rut",
+        label="RUT del cliente",
+        widget=forms.TextInput(attrs={"placeholder": "12345678-9"}),
+        error_messages={"invalid_choice": "No existe un cliente con ese RUT."},
     )
 
-    def clean_email(self):
-        email = self.cleaned_data["email"].strip().lower()
-        if data.existe_usuario(email):
-            raise forms.ValidationError("Ya existe una cuenta VikingCard con este correo.")
-        return email
+    class Meta:
+        model = Tarjeta
+        fields = ["cliente", "numero_enmascarado", "saldo", "estado"]
+        labels = {"numero_enmascarado": "Número enmascarado", "saldo": "Saldo", "estado": "Estado"}
+        widgets = {"numero_enmascarado": forms.TextInput(attrs={"placeholder": "**** **** **** 1234"})}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Al editar, mostrar el RUT del cliente (y no su id interno)
+        if self.instance.pk:
+            self.initial["cliente"] = self.instance.cliente.rut
+
+
+class InstrumentoExternoForm(forms.ModelForm):
+    """Solo los instrumentos externos se crean a mano.
+    Los internos se crean solos al crear una tarjeta."""
+
+    class Meta:
+        model = InstrumentoFinanciero
+        fields = ["banco", "identificador_externo", "tipo"]
+        labels = {"banco": "Institución", "identificador_externo": "Identificador externo", "tipo": "Tipo"}
+        widgets = {"identificador_externo": forms.TextInput(attrs={"placeholder": "Ej: MACH-1234567890"})}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["banco"].queryset = Banco.objects.exclude(codigo="INTERNO").order_by("nombre")
+        self.fields["tipo"].choices = [c for c in InstrumentoFinanciero.TIPOS if c[0] != "tarjeta"]
+        self.fields["identificador_externo"].required = True
+
+
+def buscar_instrumento(texto):
+    """Si el texto es un número, busca la tarjeta interna con ese ID.
+    Si no, busca un instrumento externo con ese identificador."""
+    texto = (texto or "").strip()
+    if texto.isdigit():
+        return InstrumentoFinanciero.objects.filter(tarjeta_id=int(texto)).first()
+    return InstrumentoFinanciero.objects.filter(identificador_externo=texto).first()
+
+
+class MovimientoForm(forms.ModelForm):
+    origen = forms.CharField(
+        label="Origen",
+        help_text="ID de una tarjeta interna (ej: 15) o identificador externo (ej: MACH-1234567890).",
+    )
+    destino = forms.CharField(
+        label="Destino",
+        help_text="ID de una tarjeta interna o identificador externo.",
+    )
+    monto = forms.DecimalField(label="Monto", min_value=1, max_digits=15, decimal_places=2)
+
+    class Meta:
+        model = Movimiento
+        fields = ["origen", "destino", "monto", "estado"]
+        labels = {"estado": "Estado"}
+
+    def clean_origen(self):
+        instrumento = buscar_instrumento(self.cleaned_data["origen"])
+        if instrumento is None:
+            raise forms.ValidationError("No existe ese instrumento de origen.")
+        return instrumento
+
+    def clean_destino(self):
+        instrumento = buscar_instrumento(self.cleaned_data["destino"])
+        if instrumento is None:
+            raise forms.ValidationError("No existe ese instrumento de destino.")
+        return instrumento
 
     def clean(self):
-        cleaned_data = super().clean()
-        password = cleaned_data.get("password")
-        password_confirm = cleaned_data.get("password_confirm")
-        if password and password_confirm and password != password_confirm:
-            self.add_error("password_confirm", "Las contraseñas no coinciden.")
-        return cleaned_data
+        datos = super().clean()
+        origen = datos.get("origen")
+        destino = datos.get("destino")
+        if origen and destino:
+            if origen == destino:
+                raise forms.ValidationError("El origen y el destino no pueden ser el mismo.")
+            if not origen.es_interno and not destino.es_interno:
+                raise forms.ValidationError(
+                    "Al menos uno de los dos debe ser una tarjeta interna del sistema."
+                )
+        return datos
 
 
-class UsuarioCrearForm(forms.Form):
-    """Formulario de la sección Administración para crear cuentas de clientes."""
+class MovimientoEstadoForm(forms.ModelForm):
+    """Un movimiento financiero no se reescribe: solo se puede cambiar su estado."""
 
-    nombre = forms.CharField(
-        label="Nombre",
-        max_length=60,
-        widget=forms.TextInput(attrs={"placeholder": "Kristian"}),
-    )
-    apellido = forms.CharField(
-        label="Apellido",
-        max_length=60,
-        widget=forms.TextInput(attrs={"placeholder": "Soto"}),
-    )
-    email = forms.EmailField(
-        label="Correo electrónico",
-        widget=forms.EmailInput(attrs={"placeholder": "cliente@correo.com"}),
-    )
-    telefono = forms.CharField(
-        label="Teléfono",
-        max_length=20,
-        widget=forms.TextInput(attrs={"placeholder": "+56 9 1234 5678"}),
-    )
-    password = forms.CharField(
-        label="Contraseña inicial",
-        min_length=8,
-        widget=forms.PasswordInput(attrs={"placeholder": "••••••••"}),
-        help_text="Mínimo 8 caracteres.",
-    )
-    es_admin = forms.BooleanField(
-        label="Otorgar permisos de administración",
-        required=False,
-    )
-
-    def clean_email(self):
-        email = self.cleaned_data["email"].strip().lower()
-        if data.existe_usuario(email):
-            raise forms.ValidationError("Ya existe una cuenta VikingCard con este correo.")
-        return email
-
-
-class UsuarioEditarForm(forms.Form):
-    """Formulario de la sección Administración para editar datos de un cliente."""
-
-    nombre = forms.CharField(label="Nombre", max_length=60)
-    apellido = forms.CharField(label="Apellido", max_length=60)
-    telefono = forms.CharField(label="Teléfono", max_length=20)
-
-
-class RecargaForm(forms.Form):
-    METODOS = [
-        ("tarjeta", "Tarjeta de débito o crédito"),
-        ("transferencia", "Transferencia bancaria"),
-        ("efectivo", "Efectivo en sucursal"),
-    ]
-
-    monto = forms.IntegerField(
-        label="Monto a recargar",
-        min_value=data.RECARGA_MINIMA,
-        widget=forms.NumberInput(attrs={"id": "monto", "step": 500}),
-        error_messages={
-            "min_value": f"El monto mínimo de recarga es ${data.RECARGA_MINIMA:,}".replace(",", "."),
-        },
-    )
-    metodo = forms.ChoiceField(
-        label="Método de pago",
-        choices=METODOS,
-        widget=forms.RadioSelect,
-    )
+    class Meta:
+        model = Movimiento
+        fields = ["estado"]
+        labels = {"estado": "Estado"}
