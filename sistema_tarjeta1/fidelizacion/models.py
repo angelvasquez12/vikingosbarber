@@ -1,55 +1,102 @@
+import uuid
 from django.db import models
+from django.utils import timezone
 
 
 class Cliente(models.Model):
-    cliente_id = models.AutoField(primary_key=True)
-    run = models.CharField(max_length=12, unique=True)
-    nombre = models.CharField(max_length=100)
-    apellido = models.CharField(max_length=50)
-    telefono = models.CharField(max_length=15)
-    correo = models.EmailField(unique=True)
-    fecha_registro = models.DateTimeField(auto_now_add=True)
-    estado = models.BooleanField(default=True)
+    rut = models.CharField(max_length=12, unique=True)
+    nombre = models.CharField(max_length=120)
+    email = models.EmailField(max_length=150, unique=True)
+    activo = models.BooleanField(default=True)
 
     def __str__(self):
-        return f"{self.nombre} {self.apellido}"
+        return f"{self.nombre} ({self.rut})"
+
+
+class Banco(models.Model):
+    nombre = models.CharField(max_length=100)
+    codigo = models.CharField(max_length=30, unique=True)
+
+    def __str__(self):
+        return self.nombre
+
 
 class Tarjeta(models.Model):
-    id_tarjeta = models.AutoField(primary_key=True)
-    cliente = models.OneToOneField(
+    ESTADOS = [
+        ("activa", "Activa"),
+        ("bloqueada", "Bloqueada"),
+        ("inactiva", "Inactiva"),
+    ]
+
+    cliente = models.ForeignKey(
         Cliente,
         on_delete=models.CASCADE,
-        related_name="tarjeta"
+        related_name="tarjetas"
     )
-    codigo_tarjeta = models.CharField(max_length=50, unique=True)
-    fecha_emision = models.DateTimeField(auto_now_add=True)
-    sellos_acumulados = models.PositiveIntegerField(default=0)
-    sellos_meta = models.PositiveIntegerField(default=10)
-    estado = models.BooleanField(default=True)
+    numero_enmascarado = models.CharField(max_length=25)
+    saldo = models.DecimalField(max_digits=15, decimal_places=2, default=0)
+    estado = models.CharField(max_length=20, choices=ESTADOS, default="activa")
 
     def __str__(self):
-        return f"Tarjeta {self.codigo_tarjeta}"
+        return f"{self.numero_enmascarado} - {self.cliente.nombre}"
 
-class Historial(models.Model):
-    id_historial = models.AutoField(primary_key=True)
-    tarjeta = models.ForeignKey(
+
+class InstrumentoFinanciero(models.Model):
+    TIPOS = [
+        ("tarjeta", "Tarjeta"),
+        ("cuenta_vista", "Cuenta vista"),
+        ("billetera", "Billetera digital"),
+    ]
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    banco = models.ForeignKey(
+        Banco,
+        on_delete=models.PROTECT,
+        related_name="instrumentos"
+    )
+    tarjeta = models.OneToOneField(
         Tarjeta,
         on_delete=models.CASCADE,
-        related_name="historial"
-    )
-    fecha_hora = models.DateTimeField(auto_now_add=True)
-    tipo_movimiento = models.CharField(max_length=30)
-    cantidad_sellos = models.PositiveIntegerField(default=1)
-    descripcion = models.TextField(blank=True, null=True)
-    monto_pagado = models.DecimalField(
-        max_digits=10,
-        decimal_places=2,
+        null=True,
         blank=True,
-        null=True
+        related_name="instrumento"
     )
+    identificador_externo = models.CharField(max_length=150, null=True, blank=True)
+    tipo = models.CharField(max_length=30, choices=TIPOS)
+    es_interno = models.BooleanField(default=True)
+    creado_en = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return f"{self.tipo_movimiento} - {self.tarjeta.codigo_tarjeta}"
+        if self.es_interno:
+            return f"Interno: {self.tarjeta}"
+        return f"{self.banco.nombre}: {self.identificador_externo}"
+
+
+class Movimiento(models.Model):
+    ESTADOS = [
+        ("pendiente", "Pendiente"),
+        ("completado", "Completado"),
+        ("rechazado", "Rechazado"),
+    ]
+
+    origen = models.ForeignKey(
+        InstrumentoFinanciero,
+        on_delete=models.PROTECT,
+        related_name="movimientos_enviados"
+    )
+    destino = models.ForeignKey(
+        InstrumentoFinanciero,
+        on_delete=models.PROTECT,
+        related_name="movimientos_recibidos"
+    )
+    monto = models.DecimalField(max_digits=15, decimal_places=2)
+    fecha = models.DateTimeField(default=timezone.now)
+    estado = models.CharField(max_length=20, choices=ESTADOS, default="pendiente")
+    referencia_operacion = models.CharField(max_length=100, unique=True)
+
+    def __str__(self):
+        return f"{self.referencia_operacion} - ${self.monto}"
     
 # python3 manage.py makemigrations
 # python3 manage.py migrate
+#uuid

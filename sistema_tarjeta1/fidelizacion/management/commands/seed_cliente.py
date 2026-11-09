@@ -1,7 +1,7 @@
 from django.core.management.base import BaseCommand
 from fidelizacion.models import Cliente
 from faker import Faker
-import random
+import unicodedata
 
 
 def calcular_dv(numero):
@@ -25,36 +25,49 @@ def generar_run(numero):
     return f"{numero}-{calcular_dv(numero)}"
 
 
+def limpiar_texto(texto):
+    texto = unicodedata.normalize("NFKD", texto)
+    texto = texto.encode("ascii", "ignore").decode("ascii")
+    return texto.lower().replace(" ", "")
+
+
 class Command(BaseCommand):
     help = "Genera CLIENTE de prueba"
 
     def handle(self, *args, **kwargs):
 
         fake = Faker("es_CL")
-        Cliente.objects.all().delete()
 
-        for i in range(20):
+        for i in range(8000):
 
             numero = fake.unique.random_int(
                 min=5000000,
                 max=25999999
             )
 
+            nombre = fake.first_name_male()
+            apellido = fake.last_name()
+
+            correo = (
+                limpiar_texto(nombre)
+                + "."
+                + limpiar_texto(apellido)
+                + str(fake.unique.random_int(min=1, max=9999))
+                + "@gmail.com"
+            )
+
             Cliente.objects.create(
-                run = generar_run(numero),
+                run=generar_run(numero),
 
-                nombre = fake.first_name_male(),
+                nombre=nombre,
 
-                apellido = fake.last_name(),
+                apellido=apellido,
 
-                telefono = fake.numerify(text="+569########"),
+                telefono=fake.numerify("+569########"),
 
-                correo = fake.unique.safe_email(),
+                correo=correo,
 
-                estado = random.choice([
-                    True,
-                    False
-                ])
+                estado=fake.boolean()
             )
 
         self.stdout.write(
