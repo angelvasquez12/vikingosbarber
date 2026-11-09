@@ -21,7 +21,7 @@ def calcular_dv(numero):
     return str(resto)
 
 
-def generar_run(numero):
+def generar_rut(numero):
     return f"{numero}-{calcular_dv(numero)}"
 
 
@@ -32,46 +32,60 @@ def limpiar_texto(texto):
 
 
 class Command(BaseCommand):
-    help = "Genera CLIENTE de prueba"
+    help = "Genera CLIENTES de prueba"
 
-    def handle(self, *args, **kwargs):
+    def add_arguments(self, parser):
+        parser.add_argument("cantidad", type=int, nargs="?", default=100)
+
+    def handle(self, *args, **options):
 
         fake = Faker("es_CL")
 
-        for i in range(8000):
+        cantidad = options["cantidad"]
 
-            numero = fake.unique.random_int(
-                min=5000000,
-                max=25999999
-            )
+        ruts_usados = set(Cliente.objects.values_list("rut", flat=True))
+        emails_usados = set(Cliente.objects.values_list("email", flat=True))
+
+        clientes = []
+
+        while len(clientes) < cantidad:
+
+            numero = fake.random_int(min=5000000, max=25999999)
+            rut = generar_rut(numero)
+
+            if rut in ruts_usados:
+                continue
 
             nombre = fake.first_name_male()
             apellido = fake.last_name()
 
-            correo = (
+            email = (
                 limpiar_texto(nombre)
                 + "."
                 + limpiar_texto(apellido)
-                + str(fake.unique.random_int(min=1, max=9999))
+                + str(fake.random_int(min=1, max=999999))
                 + "@gmail.com"
             )
 
-            Cliente.objects.create(
-                run=generar_run(numero),
+            if email in emails_usados:
+                continue
 
-                nombre=nombre,
+            ruts_usados.add(rut)
+            emails_usados.add(email)
 
-                apellido=apellido,
-
-                telefono=fake.numerify("+569########"),
-
-                correo=correo,
-
-                estado=fake.boolean()
+            clientes.append(
+                Cliente(
+                    rut=rut,
+                    nombre=f"{nombre} {apellido}",
+                    email=email,
+                    activo=fake.random_element(elements=[True] * 9 + [False])
+                )
             )
+
+        Cliente.objects.bulk_create(clientes, batch_size=1000)
 
         self.stdout.write(
             self.style.SUCCESS(
-                "Clientes creados correctamente."
+                f"{cantidad} clientes creados correctamente."
             )
         )
