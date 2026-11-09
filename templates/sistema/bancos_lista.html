@@ -1,0 +1,28 @@
+{% extends "sistema/base.html" %}
+{% block titulo %}Bancos{% endblock %}
+{% block contenido %}
+<div class="cabecera">
+  <h1>Bancos e instituciones</h1>
+  <a href="{% url 'fidelizacion:banco_crear' %}" class="boton acento">+ Nuevo banco</a>
+</div>
+
+<div class="tabla">
+  <table>
+    <tr><th>ID</th><th>Nombre</th><th>Código</th><th>Instrumentos</th><th>Acciones</th></tr>
+    {% for b in bancos %}
+    <tr>
+      <td>{{ b.id }}</td>
+      <td>{{ b.nombre }}</td>
+      <td>{{ b.codigo }}</td>
+      <td>{{ b.num_instrumentos }}</td>
+      <td class="acciones">
+        <a href="{% url 'fidelizacion:banco_editar' b.pk %}">Editar</a>
+        <a href="{% url 'fidelizacion:banco_eliminar' b.pk %}">Eliminar</a>
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5">No hay bancos.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

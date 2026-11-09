@@ -1,0 +1,44 @@
+{% extends "sistema/base.html" %}
+{% load reportes_extras %}
+{% block titulo %}Reporte {{ reporte.numero }}{% endblock %}
+{% block contenido %}
+<p><a href="{% url 'fidelizacion:reportes' %}">← Volver a reportes</a></p>
+<h1>{{ reporte.numero }}. {{ reporte.pregunta }}</h1>
+<p><span class="etiqueta">{{ reporte.nivel }}</span></p>
+
+{% if campos %}
+<form method="get" class="filtros caja" style="align-items: flex-end;">
+  {% for campo in campos %}
+  <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px;">
+    {{ campo.etiqueta }}
+    <input type="{{ campo.tipo }}" name="{{ campo.nombre }}" value="{{ campo.valor }}">
+  </label>
+  {% endfor %}
+  <button type="submit" name="ver" value="1" class="boton">Ver reporte</button>
+</form>
+{% endif %}
+
+{% if mostrar %}
+  <p>
+    <strong>{{ datos|length }} resultado(s)</strong>
+    {% if resumen %} · {{ resumen }}{% endif %}
+  </p>
+
+  {% if datos %}
+  <div class="tabla">
+    <table>
+      <tr>
+        {% for columna in columnas %}<th>{{ columna }}</th>{% endfor %}
+      </tr>
+      {% for fila in datos %}
+      <tr>
+        {% for valor in fila.values %}<td>{{ valor|celda }}</td>{% endfor %}
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+  {% else %}
+    <div class="mensaje info">No hay resultados para esta consulta.</div>
+  {% endif %}
+{% endif %}
+{% endblock %}

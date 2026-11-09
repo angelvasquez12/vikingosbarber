@@ -1,0 +1,42 @@
+{% extends "sistema/base.html" %}
+{% block titulo %}Movimientos{% endblock %}
+{% block contenido %}
+<div class="cabecera">
+  <h1>Movimientos</h1>
+  <a href="{% url 'fidelizacion:movimiento_crear' %}" class="boton acento">+ Nuevo movimiento</a>
+</div>
+
+<form method="get" class="filtros">
+  <input type="text" name="q" value="{{ q }}" placeholder="Buscar por referencia (OP-...)">
+  <select name="estado">
+    <option value="">Todos los estados</option>
+    {% for valor, texto in estados %}
+      <option value="{{ valor }}" {% if estado == valor %}selected{% endif %}>{{ texto }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit" class="boton">Filtrar</button>
+</form>
+
+<div class="tabla">
+  <table>
+    <tr><th>Referencia</th><th>Fecha</th><th>Origen</th><th>Destino</th><th>Monto</th><th>Estado</th><th>Acciones</th></tr>
+    {% for m in pagina %}
+    <tr>
+      <td>{{ m.referencia_operacion }}</td>
+      <td>{{ m.fecha|date:"d-m-Y H:i" }}</td>
+      <td>{{ m.origen }}</td>
+      <td>{{ m.destino }}</td>
+      <td>${{ m.monto|floatformat:0 }}</td>
+      <td><span class="etiqueta {{ m.estado }}">{{ m.get_estado_display }}</span></td>
+      <td class="acciones">
+        <a href="{% url 'fidelizacion:movimiento_editar' m.pk %}">Cambiar estado</a>
+        <a href="{% url 'fidelizacion:movimiento_eliminar' m.pk %}">Eliminar</a>
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="7">No hay movimientos.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% include "sistema/paginacion.html" %}
+{% endblock %}

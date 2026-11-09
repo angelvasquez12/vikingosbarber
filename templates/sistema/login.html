@@ -1,0 +1,27 @@
+{% extends "sistema/base.html" %}
+{% block titulo %}Iniciar sesión{% endblock %}
+{% block contenido %}
+<div class="caja" style="max-width: 400px; margin: 60px auto;">
+  <h1>Iniciar sesión</h1>
+  <p style="color: var(--suave);">Sistema de Tarjetas · acceso administrativo</p>
+
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+
+    {% if form.non_field_errors %}
+      <div class="mensaje error">Usuario o contraseña incorrectos, o el usuario está desactivado.</div>
+    {% endif %}
+
+    <p>
+      <label for="id_username">Usuario</label><br>
+      <input type="text" name="username" id="id_username" value="{{ form.username.value|default:'' }}" required autofocus style="width: 100%;">
+    </p>
+    <p>
+      <label for="id_password">Contraseña</label><br>
+      <input type="password" name="password" id="id_password" required style="width: 100%;">
+    </p>
+    <button type="submit" class="boton" style="width: 100%;">Entrar</button>
+  </form>
+</div>
+{% endblock %}

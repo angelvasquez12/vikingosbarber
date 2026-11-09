@@ -1,0 +1,46 @@
+{% extends "sistema/base.html" %}
+{% block titulo %}Instrumentos financieros{% endblock %}
+{% block contenido %}
+<div class="cabecera">
+  <h1>Instrumentos financieros</h1>
+  <a href="{% url 'fidelizacion:instrumento_crear' %}" class="boton acento">+ Nuevo instrumento externo</a>
+</div>
+<p style="color: var(--suave);">Los instrumentos internos se crean automáticamente al crear una tarjeta.</p>
+
+<form method="get" class="filtros">
+  <input type="text" name="q" value="{{ q }}" placeholder="Buscar por identificador o institución">
+  <select name="tipo">
+    <option value="">Internos y externos</option>
+    <option value="interno" {% if tipo == "interno" %}selected{% endif %}>Solo internos</option>
+    <option value="externo" {% if tipo == "externo" %}selected{% endif %}>Solo externos</option>
+  </select>
+  <button type="submit" class="boton">Filtrar</button>
+</form>
+
+<div class="tabla">
+  <table>
+    <tr><th>UUID</th><th>Institución</th><th>Interno</th><th>Tarjeta / Identificador</th><th>Tipo</th><th>Creado</th><th>Acciones</th></tr>
+    {% for i in pagina %}
+    <tr>
+      <td><small>{{ i.id }}</small></td>
+      <td>{{ i.banco.nombre }}</td>
+      <td><span class="etiqueta {% if i.es_interno %}si{% endif %}">{% if i.es_interno %}Sí{% else %}No{% endif %}</span></td>
+      <td>{% if i.es_interno %}Tarjeta {{ i.tarjeta_id }} · {{ i.tarjeta.cliente.nombre }}{% else %}{{ i.identificador_externo }}{% endif %}</td>
+      <td>{{ i.get_tipo_display }}</td>
+      <td>{{ i.creado_en|date:"d-m-Y" }}</td>
+      <td class="acciones">
+        {% if not i.es_interno %}
+          <a href="{% url 'fidelizacion:instrumento_editar' i.pk %}">Editar</a>
+          <a href="{% url 'fidelizacion:instrumento_eliminar' i.pk %}">Eliminar</a>
+        {% else %}
+          <a href="{% url 'fidelizacion:tarjeta_editar' i.tarjeta_id %}">Ver tarjeta</a>
+        {% endif %}
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="7">No hay instrumentos.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% include "sistema/paginacion.html" %}
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "sistema/base.html" %}
+{% block titulo %}Panel{% endblock %}
+{% block contenido %}
+<h1>Panel principal</h1>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 24px;">
+  <div class="caja"><div style="color: var(--suave);">Clientes</div><div style="font-size: 28px; font-weight: 700;">{{ total_clientes }}</div></div>
+  <div class="caja"><div style="color: var(--suave);">Tarjetas</div><div style="font-size: 28px; font-weight: 700;">{{ total_tarjetas }}</div><div style="color: var(--suave); font-size: 13px;">{{ tarjetas_activas }} activas</div></div>
+  <div class="caja"><div style="color: var(--suave);">Movimientos</div><div style="font-size: 28px; font-weight: 700;">{{ total_movimientos }}</div><div style="color: var(--suave); font-size: 13px;">{{ movimientos_pendientes }} pendientes</div></div>
+  <div class="caja"><div style="color: var(--suave);">Bancos</div><div style="font-size: 28px; font-weight: 700;">{{ total_bancos }}</div></div>
+</div>
+
+<div class="cabecera">
+  <h2 style="margin: 0; font-size: 18px;">Últimos movimientos</h2>
+  <a href="{% url 'fidelizacion:movimientos' %}">Ver todos</a>
+</div>
+<div class="tabla">
+  <table>
+    <tr><th>Referencia</th><th>Fecha</th><th>Origen</th><th>Destino</th><th>Monto</th><th>Estado</th></tr>
+    {% for m in ultimos_movimientos %}
+    <tr>
+      <td>{{ m.referencia_operacion }}</td>
+      <td>{{ m.fecha|date:"d-m-Y H:i" }}</td>
+      <td>{{ m.origen }}</td>
+      <td>{{ m.destino }}</td>
+      <td>${{ m.monto|floatformat:0 }}</td>
+      <td><span class="etiqueta {{ m.estado }}">{{ m.get_estado_display }}</span></td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6">Todavía no hay movimientos.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

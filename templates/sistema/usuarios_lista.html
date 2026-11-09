@@ -1,0 +1,41 @@
+{% extends "sistema/base.html" %}
+{% block titulo %}Usuarios{% endblock %}
+{% block contenido %}
+<div class="cabecera">
+  <h1>Usuarios del sistema</h1>
+  <a href="{% url 'fidelizacion:usuario_crear' %}" class="boton acento">+ Nuevo usuario</a>
+</div>
+
+<form method="get" class="filtros">
+  <input type="text" name="q" value="{{ q }}" placeholder="Buscar por usuario, nombre o correo">
+  <button type="submit" class="boton">Buscar</button>
+</form>
+
+<div class="tabla">
+  <table>
+    <tr><th>Usuario</th><th>Nombre</th><th>Correo</th><th>Activo</th><th>Último acceso</th><th>Acciones</th></tr>
+    {% for u in pagina %}
+    <tr>
+      <td>{{ u.username }}{% if u == user %} (tú){% endif %}</td>
+      <td>{{ u.get_full_name|default:"-" }}</td>
+      <td>{{ u.email|default:"-" }}</td>
+      <td><span class="etiqueta {% if u.is_active %}si{% else %}no{% endif %}">{% if u.is_active %}Sí{% else %}No{% endif %}</span></td>
+      <td>{{ u.last_login|date:"d-m-Y H:i"|default:"Nunca" }}</td>
+      <td class="acciones">
+        <a href="{% url 'fidelizacion:usuario_editar' u.pk %}">Editar</a>
+        {% if u != user %}
+        <form method="post" action="{% url 'fidelizacion:usuario_activar' u.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="enlace-boton">{% if u.is_active %}Desactivar{% else %}Activar{% endif %}</button>
+        </form>
+        <a href="{% url 'fidelizacion:usuario_eliminar' u.pk %}">Eliminar</a>
+        {% endif %}
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6">No hay usuarios.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% include "sistema/paginacion.html" %}
+{% endblock %}

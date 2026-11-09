@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Sistema de Tarjetas{% endblock %}</title>
+  <style>
+    :root {
+      --fondo: #f3f4f7; --tarjeta: #ffffff; --texto: #1f2430; --suave: #6b7280;
+      --primario: #1f3a5f; --acento: #d98b2b; --borde: #e3e6eb;
+      --ok: #e6f4ea; --ok-texto: #1e6b34; --error: #fdecea; --error-texto: #a12a1f;
+      --aviso: #fff6e0; --aviso-texto: #8a5a00;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--fondo); color: var(--texto); }
+    a { color: var(--primario); }
+
+    .barra { background: var(--primario); color: #fff; }
+    .barra-interior { max-width: 1200px; margin: 0 auto; padding: 0 16px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; min-height: 56px; }
+    .marca { font-weight: 700; font-size: 18px; color: #fff; text-decoration: none; margin-right: 8px; }
+    .marca span { color: var(--acento); }
+    .menu { display: flex; gap: 4px; flex-wrap: wrap; flex: 1; }
+    .menu a { color: #cfd8e3; text-decoration: none; padding: 8px 10px; border-radius: 6px; font-size: 14px; }
+    .menu a:hover { background: rgba(255,255,255,.08); color: #fff; }
+    .menu a.activo { background: rgba(255,255,255,.14); color: #fff; }
+    .sesion { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+    .sesion button { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.4); padding: 6px 12px; border-radius: 6px; cursor: pointer; }
+
+    main { max-width: 1200px; margin: 0 auto; padding: 24px 16px 48px; }
+    h1 { font-size: 24px; margin: 0 0 16px; }
+    .cabecera { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+    .cabecera h1 { margin: 0; }
+
+    .mensaje { padding: 12px 14px; border-radius: 8px; margin-bottom: 12px; }
+    .mensaje.success { background: var(--ok); color: var(--ok-texto); }
+    .mensaje.error { background: var(--error); color: var(--error-texto); }
+    .mensaje.warning { background: var(--aviso); color: var(--aviso-texto); }
+    .mensaje.info { background: #e8f0fb; color: var(--primario); }
+
+    .boton { display: inline-block; background: var(--primario); color: #fff; border: 0; padding: 8px 14px; border-radius: 6px; text-decoration: none; font-size: 14px; cursor: pointer; }
+    .boton.acento { background: var(--acento); }
+    .boton.peligro { background: #b3261e; }
+    .boton.secundario { background: #e5e8ee; color: var(--texto); }
+    .enlace-boton { background: none; border: 0; padding: 0; color: var(--primario); text-decoration: underline; cursor: pointer; font-size: inherit; }
+
+    .filtros { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    input, select { padding: 8px 10px; border: 1px solid var(--borde); border-radius: 6px; font-size: 14px; background: #fff; }
+    .filtros input[type=text] { min-width: 260px; }
+
+    .tabla { background: var(--tarjeta); border-radius: 10px; overflow-x: auto; border: 1px solid var(--borde); }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--borde); white-space: nowrap; }
+    th { background: #f7f8fa; color: var(--suave); font-weight: 600; font-size: 13px; }
+    tr:last-child td { border-bottom: 0; }
+    td.acciones a, td.acciones form { display: inline; margin-right: 12px; }
+    .caja form p input:not([type=checkbox]), .caja form p select { width: 100%; }
+
+    .etiqueta { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 12px; background: #e5e8ee; }
+    .etiqueta.activa, .etiqueta.completado, .etiqueta.si { background: var(--ok); color: var(--ok-texto); }
+    .etiqueta.bloqueada, .etiqueta.rechazado, .etiqueta.no { background: var(--error); color: var(--error-texto); }
+    .etiqueta.pendiente, .etiqueta.inactiva { background: var(--aviso); color: var(--aviso-texto); }
+
+    .paginacion { display: flex; gap: 12px; align-items: center; margin-top: 12px; font-size: 14px; color: var(--suave); }
+    .caja { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 10px; padding: 20px; }
+  </style>
+</head>
+<body>
+  {% if user.is_authenticated %}
+  <header class="barra">
+    <div class="barra-interior">
+      <a class="marca" href="{% url 'fidelizacion:panel' %}">Sistema <span>Tarjetas</span></a>
+      <nav class="menu">
+        <a href="{% url 'fidelizacion:panel' %}" class="{% if activo == 'panel' %}activo{% endif %}">Panel</a>
+        <a href="{% url 'fidelizacion:usuarios' %}" class="{% if activo == 'usuarios' %}activo{% endif %}">Usuarios</a>
+        <a href="{% url 'fidelizacion:clientes' %}" class="{% if activo == 'clientes' %}activo{% endif %}">Clientes</a>
+        <a href="{% url 'fidelizacion:bancos' %}" class="{% if activo == 'bancos' %}activo{% endif %}">Bancos</a>
+        <a href="{% url 'fidelizacion:tarjetas' %}" class="{% if activo == 'tarjetas' %}activo{% endif %}">Tarjetas</a>
+        <a href="{% url 'fidelizacion:instrumentos' %}" class="{% if activo == 'instrumentos' %}activo{% endif %}">Instrumentos</a>
+        <a href="{% url 'fidelizacion:movimientos' %}" class="{% if activo == 'movimientos' %}activo{% endif %}">Movimientos</a>
+        <a href="{% url 'fidelizacion:reportes' %}" class="{% if activo == 'reportes' %}activo{% endif %}">Reportes</a>
+      </nav>
+      <div class="sesion">
+        <span>{{ user.username }}</span>
+        <form method="post" action="{% url 'fidelizacion:logout' %}">
+          {% csrf_token %}
+          <button type="submit">Cerrar sesión</button>
+        </form>
+      </div>
+    </div>
+  </header>
+  {% endif %}
+
+  <main>
+    {% for mensaje in messages %}
+      <div class="mensaje {{ mensaje.tags }}">{{ mensaje }}</div>
+    {% endfor %}
+
+    {% block contenido %}{% endblock %}
+  </main>
+</body>
+</html>

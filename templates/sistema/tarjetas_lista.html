@@ -1,0 +1,42 @@
+{% extends "sistema/base.html" %}
+{% block titulo %}Tarjetas{% endblock %}
+{% block contenido %}
+<div class="cabecera">
+  <h1>Tarjetas</h1>
+  <a href="{% url 'fidelizacion:tarjeta_crear' %}" class="boton acento">+ Nueva tarjeta</a>
+</div>
+
+<form method="get" class="filtros">
+  <input type="text" name="q" value="{{ q }}" placeholder="Buscar por número, RUT o nombre del cliente">
+  <select name="estado">
+    <option value="">Todos los estados</option>
+    {% for valor, texto in estados %}
+      <option value="{{ valor }}" {% if estado == valor %}selected{% endif %}>{{ texto }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit" class="boton">Filtrar</button>
+</form>
+
+<div class="tabla">
+  <table>
+    <tr><th>ID</th><th>Número</th><th>Cliente</th><th>RUT</th><th>Saldo</th><th>Estado</th><th>Acciones</th></tr>
+    {% for t in pagina %}
+    <tr>
+      <td>{{ t.id }}</td>
+      <td>{{ t.numero_enmascarado }}</td>
+      <td>{{ t.cliente.nombre }}</td>
+      <td>{{ t.cliente.rut }}</td>
+      <td>${{ t.saldo|floatformat:0 }}</td>
+      <td><span class="etiqueta {{ t.estado }}">{{ t.get_estado_display }}</span></td>
+      <td class="acciones">
+        <a href="{% url 'fidelizacion:tarjeta_editar' t.pk %}">Editar</a>
+        <a href="{% url 'fidelizacion:tarjeta_eliminar' t.pk %}">Eliminar</a>
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="7">No hay tarjetas.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% include "sistema/paginacion.html" %}
+{% endblock %}

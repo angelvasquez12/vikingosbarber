@@ -1,0 +1,13 @@
+{% extends "sistema/base.html" %}
+{% block titulo %}Confirmar eliminación{% endblock %}
+{% block contenido %}
+<div class="caja" style="max-width: 520px;">
+  <h1>Confirmar eliminación</h1>
+  <p>¿Seguro que quieres eliminar <strong>{{ objeto }}</strong>? Esta acción no se puede deshacer.</p>
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit" class="boton peligro">Sí, eliminar</button>
+    <a href="{% url volver %}" class="boton secundario">Cancelar</a>
+  </form>
+</div>
+{% endblock %}
