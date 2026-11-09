@@ -1,5 +1,4 @@
 {% extends "sistema/base.html" %}
-{% load reportes_extras %}
 {% block titulo %}Reporte {{ reporte.numero }}{% endblock %}
 {% block contenido %}
 <p><a href="{% url 'fidelizacion:reportes' %}">← Volver a reportes</a></p>
@@ -32,7 +31,7 @@
       </tr>
       {% for fila in datos %}
       <tr>
-        {% for valor in fila.values %}<td>{{ valor|celda }}</td>{% endfor %}
+        {% for valor in fila.values %}<td>{{ valor|default_if_none:"-" }}</td>{% endfor %}
       </tr>
       {% endfor %}
     </table>
