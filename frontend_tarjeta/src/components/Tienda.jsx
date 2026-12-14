@@ -4,23 +4,20 @@ import APIServiceTarjetas from "../services/APIServiceTarjetas";
 import APIServiceTienda from "../services/APIServiceTienda";
 import Paginacion from "./Paginacion";
 
-// Comprar productos de MICRO-STORE pagando con una tarjeta de mi sistema.
-// Flujo: React -> mi Django (/api/v0/tienda/) -> MICRO-STORE (/api/v1/)
+
 export default function Tienda() {
   const [productos, setProductos] = useState([]);
-  const [carrito, setCarrito] = useState({}); // { idProducto: cantidad }
+  const [carrito, setCarrito] = useState({}); 
   const [textoTarjeta, setTextoTarjeta] = useState("");
   const [opcionesTarjeta, setOpcionesTarjeta] = useState([]);
   const [tarjeta, setTarjeta] = useState("");
   const [comprando, setComprando] = useState(false);
   const [mensaje, setMensaje] = useState(null);
 
-  // Historial de compras
   const [compras, setCompras] = useState([]);
   const [total, setTotal] = useState(0);
   const [pagina, setPagina] = useState(1);
-  const [estados, setEstados] = useState({}); // { idCompra: "In transit" }
-
+  const [estados, setEstados] = useState({}); 
   useEffect(() => {
     cargarProductos();
   }, []);
@@ -29,7 +26,6 @@ export default function Tienda() {
     cargarCompras();
   }, [pagina]);
 
-  // SERVICIO 1: catálogo de la tienda
   async function cargarProductos() {
     try {
       setProductos(await APIServiceTienda.productos());
@@ -65,13 +61,11 @@ export default function Tienda() {
     setCarrito(nuevo);
   }
 
-  // Productos del carrito con su precio, para mostrar el total
   const lineas = productos
     .filter((p) => carrito[p.id])
     .map((p) => ({ ...p, cantidad: carrito[p.id], subtotal: Number(p.precio) * carrito[p.id] }));
   const totalCarrito = lineas.reduce((suma, l) => suma + l.subtotal, 0);
 
-  // SERVICIO 2: crear el pedido y pagarlo con la tarjeta
   async function comprar() {
     setComprando(true);
     setMensaje(null);
@@ -85,11 +79,11 @@ export default function Tienda() {
       setCarrito({});
       setOpcionesTarjeta([]);
       setTarjeta("");
-      cargarProductos(); // el stock de la tienda cambió
+      cargarProductos();
       cargarCompras();
     } catch (error) {
       if (error.status === 400 && error.datos) {
-        // Errores de validación: tarjeta sin saldo, producto inexistente...
+
         const textos = Object.values(error.datos).flat().join(" ");
         setMensaje({ tipo: "error", texto: textos });
       } else {
@@ -100,7 +94,6 @@ export default function Tienda() {
     }
   }
 
-  // SERVICIO 3: seguimiento del pedido en la tienda
   async function verSeguimiento(compra) {
     try {
       const respuesta = await APIServiceTienda.seguimiento(compra.id);
@@ -115,9 +108,6 @@ export default function Tienda() {
       <div className="cabecera">
         <h1>Comprar en MICRO-STORE</h1>
       </div>
-      <p className="texto-suave">
-        Los productos vienen de la API del profesor (/api/v1/). El pago se descuenta de una tarjeta de este sistema.
-      </p>
 
       {mensaje && <p className={`mensaje ${mensaje.tipo}`}>{mensaje.texto}</p>}
 
