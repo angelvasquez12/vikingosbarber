@@ -1,0 +1,77 @@
+:root {
+  --fondo: #f3f4f7; --tarjeta: #ffffff; --texto: #1f2430; --suave: #6b7280;
+  --primario: #1f3a5f; --acento: #d98b2b; --borde: #e3e6eb;
+  --ok: #e6f4ea; --ok-texto: #1e6b34; --error: #fdecea; --error-texto: #a12a1f;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--fondo); color: var(--texto); }
+
+.barra { background: var(--primario); color: #fff; }
+.barra-interior { max-width: 1100px; margin: 0 auto; padding: 0 16px; min-height: 56px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.marca { font-weight: 700; font-size: 18px; }
+.marca span { color: var(--acento); }
+.menu { display: flex; gap: 4px; flex-wrap: wrap; }
+.menu button { background: transparent; color: #cfd8e3; border: 0; padding: 8px 10px; border-radius: 6px; font-size: 14px; cursor: pointer; font-family: inherit; }
+.menu button:hover { color: #fff; }
+.menu button.activo { background: rgba(255,255,255,.14); color: #fff; }
+
+main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 48px; }
+h1 { font-size: 24px; margin: 0; }
+h2 { font-size: 18px; margin: 24px 0 12px; }
+.caja h2 { margin-top: 0; }
+.cabecera { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+
+.caja { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 10px; padding: 20px; margin-bottom: 16px; }
+.formulario { max-width: 560px; display: flex; flex-direction: column; gap: 12px; }
+.formulario label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600; }
+.formulario label.casilla { flex-direction: row; align-items: center; gap: 8px; }
+.error-campo { color: var(--error-texto); font-weight: 400; }
+.ok-campo { color: var(--ok-texto); font-weight: 400; }
+.fila { display: flex; gap: 8px; }
+.fila input { flex: 1; }
+.botones { display: flex; gap: 8px; }
+
+input, select { padding: 8px 10px; border: 1px solid var(--borde); border-radius: 6px; font-size: 14px; font-family: inherit; background: #fff; }
+.filtros { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.filtros input { flex: 1; min-width: 220px; max-width: 420px; }
+
+.boton { background: var(--primario); color: #fff; border: 0; padding: 8px 14px; border-radius: 6px; font-size: 14px; cursor: pointer; }
+.boton.acento { background: var(--acento); }
+.boton.secundario { background: #e5e8ee; color: var(--texto); }
+.boton:disabled { opacity: .6; cursor: default; }
+.enlace { background: none; border: 0; padding: 0; color: var(--primario); text-decoration: underline; cursor: pointer; font-size: 14px; font-family: inherit; }
+.enlace.peligro { color: var(--error-texto); }
+.enlace:disabled { color: var(--suave); text-decoration: none; cursor: default; }
+
+.mensaje { padding: 12px 14px; border-radius: 8px; margin: 0 0 12px; }
+.mensaje.exito { background: var(--ok); color: var(--ok-texto); }
+.mensaje.error { background: var(--error); color: var(--error-texto); }
+.mensaje.info { background: #e8f0fb; color: var(--primario); }
+
+.tabla { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 10px; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--borde); white-space: nowrap; }
+th { background: #f7f8fa; color: var(--suave); font-weight: 600; font-size: 13px; }
+tbody tr:last-child td { border-bottom: 0; }
+.acciones button { margin-right: 12px; }
+.etiqueta { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 12px; }
+.etiqueta.si { background: var(--ok); color: var(--ok-texto); }
+.etiqueta.no { background: var(--error); color: var(--error-texto); }
+.etiqueta.activa, .etiqueta.completado { background: var(--ok); color: var(--ok-texto); }
+.etiqueta.bloqueada, .etiqueta.rechazado { background: var(--error); color: var(--error-texto); }
+.etiqueta.inactiva { background: #eceef2; color: var(--suave); }
+.etiqueta.pendiente { background: #fdf3e3; color: #8a5a14; }
+.numero { text-align: right; font-variant-numeric: tabular-nums; }
+.codigo { font-family: ui-monospace, Menlo, monospace; font-size: 13px; }
+
+.paginacion { display: flex; gap: 16px; align-items: center; justify-content: center; margin-top: 16px; font-size: 14px; color: var(--suave); }
+
+.sesion { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 14px; }
+.sesion small { color: #cfd8e3; }
+.boton-sesion { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.4); padding: 6px 12px; border-radius: 6px; cursor: pointer; font-family: inherit; }
+.login { max-width: 400px; margin: 80px auto; padding: 0 16px; }
+.login h1 { margin-bottom: 4px; }
+.texto-suave { color: var(--suave); margin: 0 0 8px; }
+.cantidad { width: 72px; }
+.resumen { margin: 0; padding-left: 18px; font-size: 14px; }
+.caja.formulario { margin-top: 16px; }

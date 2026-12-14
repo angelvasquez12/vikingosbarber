@@ -9,9 +9,9 @@
     {% csrf_token %}
     <input type="hidden" name="next" value="{{ next }}">
 
-    {% if form.non_field_errors %}
-      <div class="mensaje error">Usuario o contraseña incorrectos, o el usuario está desactivado.</div>
-    {% endif %}
+    {% for error in form.non_field_errors %}
+    <div class="mensaje error">{{ error }}</div>
+    {% endfor %}
 
     <p>
       <label for="id_username">Usuario</label><br>

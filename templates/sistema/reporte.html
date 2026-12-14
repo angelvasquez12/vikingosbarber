@@ -3,7 +3,6 @@
 {% block contenido %}
 <p><a href="{% url 'fidelizacion:reportes' %}">← Volver a reportes</a></p>
 <h1>{{ reporte.numero }}. {{ reporte.pregunta }}</h1>
-<p><span class="etiqueta">{{ reporte.nivel }}</span></p>
 
 {% if campos %}
 <form method="get" class="filtros caja" style="align-items: flex-end;">

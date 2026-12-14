@@ -1,13 +1,10 @@
 from pathlib import Path
 from decouple import config
 
-# Build paths inside the project like this: BASE_DIR / 'subdir'.
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
-# SEGURIDAD: el valor real vive en el archivo .env (no versionado en git).
-# python-decouple permite mantener la SECRET_KEY y el modo DEBUG fuera del
-# código fuente, siguiendo buenas prácticas de seguridad para el backend.
 SECRET_KEY = config(
     'SECRET_KEY',
     default='django-insecure-=p+mf7ns(t5t!swv86&zb#)u25d3+_3uclvr*^n#*y^-2dy8od',
@@ -22,14 +19,6 @@ ALLOWED_HOSTS = config(
 )
 
 
-# Application definition
-#
-# En esta fase no se incluyen 'django.contrib.admin', 'django.contrib.auth'
-# ni 'django.contrib.contenttypes' porque requieren una base de datos
-# migrada, y el requerimiento de la Evaluación 1 es NO conectar base de
-# datos todavía (eso corresponde a la Unidad 2). La autenticación de
-# usuarios se resuelve de forma manual en `fidelizacion.views` usando
-# sesiones de Django sobre datos mock.
 
 INSTALLED_APPS = [
     'django.contrib.sessions',
@@ -68,11 +57,6 @@ TEMPLATES = [
 WSGI_APPLICATION = 'vikingcard.wsgi.application'
 
 
-# Database
-# ---------------------------------------------------------------------------
-# Evaluación 1 (Unidad 1): sin conexión a base de datos. Se deja la
-# configuración por defecto de Django lista para la Unidad 2, pero el
-# proyecto nunca ejecuta `migrate` ni realiza consultas ORM en esta etapa.
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
@@ -81,17 +65,10 @@ DATABASES = {
 }
 
 
-# Sesiones
-# ---------------------------------------------------------------------------
-# Al no usar base de datos, las sesiones se guardan firmadas directamente en
-# la cookie del cliente en vez de en la tabla django_session.
 SESSION_ENGINE = 'django.contrib.sessions.backends.signed_cookies'
 SESSION_COOKIE_AGE = 60 * 60 * 4  # 4 horas
 SESSION_COOKIE_HTTPONLY = True
 
-
-# Internationalization
-# https://docs.djangoproject.com/en/6.1/topics/i18n/
 
 LANGUAGE_CODE = 'es-cl'
 
@@ -101,9 +78,6 @@ USE_I18N = True
 
 USE_TZ = True
 
-
-# Static files (CSS, JavaScript, Images)
-# https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']

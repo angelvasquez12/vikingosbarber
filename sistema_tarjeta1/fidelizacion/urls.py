@@ -49,7 +49,7 @@ urlpatterns = [
     path("movimientos/<int:pk>/editar/", views.movimiento_editar, name="movimiento_editar"),
     path("movimientos/<int:pk>/eliminar/", views.movimiento_eliminar, name="movimiento_eliminar"),
 
-    # PARTE 9: Consultas del ORM (Reportes 1 al 20, en el orden del documento)
+    # PARTE 9: Consultas del ORM (Reportes 1 al 20)
     path("reportes/", views.reportes, name="reportes"),
     path("reportes/1/", views.reporte_1, name="reporte_1"),
     path("reportes/2/", views.reporte_2, name="reporte_2"),

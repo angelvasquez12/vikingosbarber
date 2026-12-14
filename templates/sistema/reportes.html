@@ -6,11 +6,10 @@
 
 <div class="tabla">
   <table>
-    <tr><th>N.º</th><th>Nivel</th><th>Pregunta</th><th></th></tr>
+    <tr><th>N.º</th><th>Pregunta</th><th></th></tr>
     {% for r in reportes %}
     <tr>
       <td>{{ r.numero }}</td>
-      <td><span class="etiqueta">{{ r.nivel }}</span></td>
       <td style="white-space: normal;">{{ r.pregunta }}</td>
       <td><a href="{% url r.url %}">Ver</a></td>
     </tr>
